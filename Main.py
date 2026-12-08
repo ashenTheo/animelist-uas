@@ -21,12 +21,12 @@ undo_stack = Stack()
 
 def simpan():
     save_data(data)
-    tulis_baris("queue.txt", [[i] for i in antrean.items])
+    tulis_baris("queue.txt", [[i] for i in antrean])
     tulis_baris("history.txt", history.traverse())
 
 
 def catat_undo(aksi):
-    undo_stack.push((aksi, copy.deepcopy(data), list(antrean.items)))
+    undo_stack.push((aksi, copy.deepcopy(data), list(antrean)))
 
 
 def catat_history(a):
@@ -95,7 +95,7 @@ def urutkan():
 
 def menu_antrean():
     daftar = []
-    for i in antrean.items:
+    for i in antrean:
         a = cari_id(data, i)
         if a and a[WATCH] == "watch later":
             daftar.append(a)
@@ -104,7 +104,7 @@ def menu_antrean():
     p = input_angka("1.Tambah  2.Tonton berikutnya  3.Hapus  0.Kembali", 0, 3)
     if p == 1:
         a = pilih_anime(data)
-        if a and a[WATCH] == "watch later" and a[ID] not in antrean.items:
+        if a and a[WATCH] == "watch later" and a[ID] not in antrean:
             antrean.enqueue(a[ID])
             print(f"'{a[NAME]}' masuk antrean.")
         elif a:
@@ -130,7 +130,7 @@ def menu_antrean():
         print(f"Mulai menonton '{a[NAME]}'.")
     elif p == 3:
         id_hapus = input_angka("ID yang dihapus dari antrean", 1)
-        if id_hapus in antrean.items:
+        if id_hapus in antrean:
             antrean.remove(id_hapus)
             print("Dihapus dari antrean.")
         else:
@@ -190,8 +190,9 @@ def undo():
     if input_pilihan(f"Undo '{undo_stack.peek()[0]}'?", ["ya", "tidak"]) == "ya":
         aksi, data_lama, antrean_lama = undo_stack.pop()
         data[:] = data_lama
-        antrean.items.clear()
-        antrean.items.extend(antrean_lama)
+        antrean.clear()
+        for item in antrean_lama:
+            antrean.enqueue(item)
         print("Berhasil di-undo.")
 
 

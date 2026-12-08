@@ -1,16 +1,30 @@
 # STACK (LIFO) untuk Undo
+class StackNode:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
 class Stack:
     def __init__(self):
-        self.items = []
+        self.top = None
 
     def push(self, item):
-        self.items.append(item)
+        node = StackNode(item)
+        node.next = self.top
+        self.top = node
 
     def pop(self):
-        return self.items.pop()
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        item = self.top.data
+        self.top = self.top.next
+        return item
 
     def peek(self):
-        return self.items[-1]
+        if self.is_empty():
+            raise IndexError("peek from empty stack")
+        return self.top.data
 
     def is_empty(self):
-        return len(self.items) == 0
+        return self.top is None
